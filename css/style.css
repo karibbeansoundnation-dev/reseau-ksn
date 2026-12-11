@@ -1019,3 +1019,10 @@ form.ksn-form .piege { position: absolute; left: -9999px; width: 1px; height: 1p
 form.ksn-form .form-message { padding: 1rem 1.2rem; border-radius: var(--r-field); border: 1.5px solid var(--teal); background: var(--cream); font-weight: 700; }
 form.ksn-form .form-message.erreur { border-color: #8C2F24; color: #8C2F24; }
 form.ksn-form button:disabled { opacity: .6; cursor: wait; }
+
+/* Page « Nous rejoindre » : bandeau deux fois moins haut, titre sur une seule ligne */
+.hero.hero--compact.hero--demande { padding-bottom: 1.5rem; }
+.hero--demande h1 { max-width: none; white-space: nowrap; font-size: clamp(2.1rem, 11vw, 4rem); }
+.hero--demande p.lead { margin: .8rem 0 0; }
+@media (min-width: 641px) { .hero--demande .hero-spiral { width: 170px; } }
+@media (min-width: 901px) { .hero.hero--compact.hero--demande { padding-top: 1.8rem; padding-bottom: 1.8rem; } }
