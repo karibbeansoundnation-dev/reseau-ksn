@@ -41,15 +41,24 @@ module.exports = async (req, res) => {
   });
 
   // 1. Ajout à la liste « en attente » (peut déclencher le mail automatique dans Brevo)
-  let suivi = 'À ajouter à la main dans la liste Brevo « Adhésion en attente ».';
-  const liste = Number(process.env.BREVO_LISTE_ATTENTE);
+  // En cas d'échec, la raison est écrite dans l'e-mail reçu par KSN.
+  const aLaMain = 'À ajouter à la main dans la liste Brevo « Adhésion en attente ».';
+  let suivi = `${aLaMain} Raison : le numéro de liste (BREVO_LISTE_ATTENTE) n'est pas réglé dans Vercel.`;
+  // Tolère « 7 », « #7 » ou « n° 7 ».
+  const liste = Number(String(process.env.BREVO_LISTE_ATTENTE || '').replace(/\D/g, ''));
   if (liste) {
     try {
       const r = await brevo('/contacts', { email: d.email, attributes: { PRENOM: d.prenom, NOM: d.nom }, listIds: [liste], updateEnabled: true });
-      if (r.ok) suivi = 'Déjà ajouté·e à la liste Brevo « Adhésion en attente ».';
-      else console.error('Brevo contacts', r.status);
+      if (r.ok) {
+        suivi = 'Déjà ajouté·e à la liste Brevo « Adhésion en attente ».';
+      } else {
+        const detail = await r.json().catch(() => ({}));
+        console.error('Brevo contacts', r.status, detail.code);
+        suivi = `${aLaMain} Raison : Brevo a refusé l'ajout à la liste n° ${liste} (erreur ${r.status}${detail.message ? ' : ' + echappe(String(detail.message)) : ''}).`;
+      }
     } catch (e) {
       console.error('Brevo contacts', e.message);
+      suivi = `${aLaMain} Raison : Brevo n'a pas répondu.`;
     }
   }
 
