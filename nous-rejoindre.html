@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#042F35">
 <title>Nous rejoindre | KSN Karibbean Sound Nation</title>
-<meta name="description" content="Rejoignez la communauté KSN : remplissez la fiche pour intégrer le groupe WhatsApp de la filière musicale caribéenne.">
+<meta name="description" content="Faites votre demande d'adhésion à KSN, sans paiement à cette étape.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261119k">
+<link rel="stylesheet" href="css/style.css?v=20261211a">
 <!-- Statistiques de visites Vercel (sans cookie) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -31,7 +31,7 @@
         <li><a href="actus.html">Actus &amp; Agenda</a></li>
         <li><a href="newsletter.html">Newsletter</a></li>
         <li><a href="contact.html">Contact</a></li>
-        <li><a class="btn-nav" href="https://www.helloasso.com/associations/ksn-karibbean-sound-nation/adhesions/adhesion-ksn" target="_blank" rel="noopener noreferrer">Nous rejoindre</a></li>
+        <li><a class="btn-nav" href="nous-rejoindre.html">Nous rejoindre</a></li>
       </ul>
     </nav>
   </div>
@@ -42,8 +42,8 @@
   <div class="container hero-inner">
     <p class="eyebrow">Nous rejoindre</p>
     <h1>Rejoignez la <em>Sound Nation</em></h1>
-    <p class="lead">Remplissez la fiche et l'équipe KSN vous ajoute au groupe WhatsApp de la filière musicale caribéenne.</p>
-    <a class="btn btn-gold" href="#fiche">Remplir la fiche</a>
+    <p class="lead">Faites votre demande d'adhésion en deux minutes. Vous n'avez rien à payer à cette étape.</p>
+    <a class="btn btn-gold" href="#fiche">Faire ma demande</a>
   </div>
 </div>
 
@@ -60,21 +60,33 @@
     <div class="grid-2">
       <div>
         <p class="eyebrow">Comment ça marche</p>
-        <h2>Votre fiche en 2 minutes, puis le groupe WhatsApp</h2>
+        <h2>La demande, la validation, puis le paiement</h2>
         <ol style="margin:1.2rem 0 1.2rem 1.2rem;display:grid;gap:.7rem">
-          <li>Remplissez la fiche ci-contre.</li>
-          <li>Envoyez-la sur WhatsApp : le bouton ouvre une conversation avec l'équipe KSN, votre demande déjà rédigée.</li>
-          <li>L'équipe KSN revient vers vous et vous ajoute au groupe WhatsApp.</li>
+          <li>Remplissez votre demande d'adhésion.</li>
+          <li>L'équipe KSN la valide sous 14 jours.</li>
+          <li>Vous réglez alors votre cotisation. Votre accès à l'Espace Adhérent est activé sous 72&nbsp;h après le paiement.</li>
         </ol>
       </div>
-      <form class="ksn-form" id="form-rejoindre">
+      <form class="ksn-form" id="form-adhesion" action="/api/demande" method="post">
         <div>
-          <label for="r-nom">Nom et prénom *</label>
-          <input id="r-nom" type="text" autocomplete="name" autocapitalize="words" required>
+          <label for="a-prenom">Prénom *</label>
+          <input id="a-prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" maxlength="80" required>
         </div>
         <div>
-          <label for="r-metier">Votre activité principale *</label>
-          <select id="r-metier" required>
+          <label for="a-nom">Nom *</label>
+          <input id="a-nom" name="nom" type="text" autocomplete="family-name" autocapitalize="words" maxlength="80" required>
+        </div>
+        <div>
+          <label for="a-email">E-mail *</label>
+          <input id="a-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        </div>
+        <div>
+          <label for="a-tel">Téléphone</label>
+          <input id="a-tel" name="telephone" type="tel" autocomplete="tel" maxlength="30">
+        </div>
+        <div>
+          <label for="a-activite">Votre activité principale *</label>
+          <select id="a-activite" name="activite" required>
             <option value="">Choisir</option>
             <option>Artiste / Beatmaker</option>
             <option>Producteur·rice / Label</option>
@@ -87,8 +99,8 @@
           </select>
         </div>
         <div>
-          <label for="r-terr">Votre territoire *</label>
-          <select id="r-terr" required>
+          <label for="a-territoire">Votre territoire *</label>
+          <select id="a-territoire" name="territoire" required>
             <option value="">Choisir</option>
             <option>Martinique</option>
             <option>Guadeloupe</option>
@@ -99,11 +111,19 @@
           </select>
         </div>
         <div>
-          <label for="r-projet">Votre projet / structure (en quelques mots)</label>
-          <textarea id="r-projet" placeholder="Ex : artiste zouk-fusion, 2 EP sortis, en préparation d'une tournée…"></textarea>
+          <label for="a-projet">Votre projet ou structure (en quelques mots)</label>
+          <textarea id="a-projet" name="projet" maxlength="1000"></textarea>
         </div>
-        <button class="btn btn-gold" type="submit" style="font-size:1.05rem">Envoyer ma fiche sur WhatsApp</button>
-        <p style="font-size:.82rem;color:#5C6B6D">Le bouton ouvre WhatsApp avec votre message déjà rédigé. Rien n'est envoyé tant que vous n'avez pas validé.</p>
+        <div class="piege" aria-hidden="true">
+          <label for="a-site">Ne pas remplir</label>
+          <input id="a-site" name="site" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="case">
+          <input id="a-accord" name="accord" type="checkbox" required>
+          <label for="a-accord">J'accepte que KSN utilise ces informations pour traiter ma demande (<a href="mentions-legales.html">données personnelles</a>). *</label>
+        </div>
+        <button class="btn btn-gold" type="submit" style="font-size:1.05rem">Envoyer ma demande</button>
+        <p class="form-message" role="status" aria-live="polite" hidden></p>
       </form>
     </div>
   </div>
@@ -136,7 +156,7 @@
     <div>
       <h4>Participer</h4>
       <ul>
-        <li><a href="https://www.helloasso.com/associations/ksn-karibbean-sound-nation/adhesions/adhesion-ksn" target="_blank" rel="noopener noreferrer">Nous rejoindre</a></li>
+        <li><a href="nous-rejoindre.html">Nous rejoindre</a></li>
         <li><a href="newsletter.html">Newsletter</a></li>
       </ul>
     </div>
@@ -152,6 +172,6 @@
   <div class="foot-bottom">© 2026 Karibbean Sound Nation · Association loi 1901 · <a href="mentions-legales.html">Mentions légales</a></div>
 </footer>
 
-<script src="js/main.js?v=20261119k"></script>
+<script src="js/main.js?v=20261211a"></script>
 </body>
 </html>

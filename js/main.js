@@ -3,10 +3,7 @@
 // ============================================================
 
 // --- À PERSONNALISER ---------------------------------------
-// Numéro WhatsApp de KSN au format international, sans + ni espaces
-// (ex : 33785053758 pour le 07 85 05 37 58, 596696123456 pour un mobile Martinique) :
-const KSN_WHATSAPP = "33785053758";
-// Adresse qui reçoit les inscriptions à la newsletter :
+// Adresse de KSN (newsletter, contact, messages d'erreur) :
 const KSN_EMAIL = "contact@reseau-ksn.fr";
 // ------------------------------------------------------------
 
@@ -249,23 +246,36 @@ chips.forEach(chip => chip.addEventListener('click', () => {
   });
 }));
 
-// Fiche « Nous rejoindre » → message WhatsApp pré-rempli pour entrer dans le groupe
-document.getElementById('form-rejoindre')?.addEventListener('submit', (e) => {
+// Demande d'adhésion (sans paiement) : envoyée à /api/demande, qui prévient KSN par e-mail
+const formAdhesion = document.getElementById('form-adhesion');
+formAdhesion?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const nom = document.getElementById('r-nom').value.trim();
-  const metier = document.getElementById('r-metier').value;
-  const terr = document.getElementById('r-terr').value;
-  const projet = document.getElementById('r-projet').value.trim();
-  const msg =
-`Bonjour KSN ! Je souhaite rejoindre le groupe WhatsApp de la communauté.
-Nom : ${nom}
-Activité : ${metier}
-Territoire : ${terr}${projet ? `
-Projet : ${projet}` : ''}
-Merci !`;
-  const url = `https://wa.me/${KSN_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-  // Si Safari bloque l'ouverture d'un nouvel onglet, on bascule dans l'onglet courant
-  if (!window.open(url, '_blank')) location.href = url;
+  const bouton = formAdhesion.querySelector('button[type="submit"]');
+  const message = formAdhesion.querySelector('.form-message');
+  const donnees = Object.fromEntries(new FormData(formAdhesion));
+  donnees.accord = formAdhesion.elements.accord.checked;
+  bouton.disabled = true;
+  bouton.textContent = 'Envoi en cours';
+  message.hidden = true;
+  let ok = false;
+  try {
+    const reponse = await fetch('/api/demande', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(donnees)
+    });
+    ok = reponse.ok;
+  } catch (_) { /* pas de réseau : message d'erreur ci-dessous */ }
+  bouton.disabled = false;
+  bouton.textContent = 'Envoyer ma demande';
+  message.hidden = false;
+  message.classList.toggle('erreur', !ok);
+  if (ok) {
+    formAdhesion.reset();
+    message.textContent = "Votre demande est envoyée. Elle sera validée sous 14 jours, et vous n'avez rien à payer pour l'instant.";
+  } else {
+    message.textContent = "L'envoi n'a pas fonctionné. Réessayez, ou écrivez-nous à " + KSN_EMAIL + '.';
+  }
 });
 
 // Newsletter → e-mail pré-rempli à l'équipe KSN (pas de service d'envoi branché)
