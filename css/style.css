@@ -84,13 +84,12 @@ h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin-bottom: .5rem; line-height
   background: var(--rule); margin-top: 1.1rem;
 }
 
-/* Eyebrow : encadré fin à angles droits, capitales très espacées (comme « EN NOVEMBRE ») */
+/* Eyebrow : libellé au-dessus d'un titre, capitales très espacées, sans cadre */
 .eyebrow {
   display: inline-block; max-width: 100%;
   color: var(--on); background: transparent;
   font-size: .72rem; font-weight: 500; text-transform: uppercase;
-  letter-spacing: .22em; line-height: 1.5; padding: .55rem 1.1rem;
-  border: 1.5px solid var(--edge); border-radius: 0;
+  letter-spacing: .22em; line-height: 1.5;
   margin-bottom: 1.4rem;
 }
 
@@ -746,7 +745,7 @@ footer img { height: 112px; width: 112px; margin: -.6rem 0 .5rem -.6rem; }
    ============================================================ */
 @media (max-width: 640px) {
   .brand-sub { font-size: .6rem; letter-spacing: .22em; }
-  .eyebrow { font-size: .68rem; letter-spacing: .16em; padding: .5rem .9rem; }
+  .eyebrow { font-size: .68rem; letter-spacing: .16em; }
 
   /* Héro : le logo en surbrillance passe SOUS le texte et les boutons, à droite */
   .hero {
@@ -1026,3 +1025,14 @@ form.ksn-form button:disabled { opacity: .6; cursor: wait; }
 .hero--demande p.lead { margin: .8rem 0 0; }
 @media (min-width: 641px) { .hero--demande .hero-spiral { width: 170px; } }
 @media (min-width: 901px) { .hero.hero--compact.hero--demande { padding-top: 1.8rem; padding-bottom: 1.8rem; } }
+
+/* ---------- Accueil : grand bandeau resserré, placé en dernier pour l'emporter ---------- */
+.hero.hero--accueil { padding-top: 2.2rem; padding-bottom: 2.4rem; }
+.hero--accueil .eyebrow { margin-bottom: 1rem; }
+.hero--accueil h1 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
+.hero--accueil h1::after { margin-top: .8rem; }
+@media (max-width: 640px) {
+  .hero.hero--accueil { padding-top: calc(1.1rem + var(--hdr)); padding-bottom: 5rem; }
+  .hero--accueil h1 { font-size: clamp(2.2rem, 10vw, 2.9rem); }
+  .hero--accueil .hero-spiral { width: 76px; bottom: .8rem; }
+}
