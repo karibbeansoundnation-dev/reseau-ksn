@@ -10,7 +10,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 SITE = 'https://www.reseau-ksn.fr/'
-VERSION = '20261211j'
+VERSION = '20261216a'
 FORMULAIRE = 'https://docs.google.com/forms/d/e/1FAIpQLSeMUiCK9j-1dovOmoLcfOuLYrcoKJemXE-Xy8l3xBTi8yRPUw/viewform'
 
 PAGES = ['index.html', 'ksn.html', 'reseau.html', 'actions.html', 'partenariats.html',
@@ -61,13 +61,13 @@ def entete(page):
         <ul>
           <li><a href="actus.html">Actualités</a></li>
           <li><a href="contact.html">Contact</a></li>
+          <li><a href="/espace/">Espace adhérent</a></li>
         </ul>
         <a class="btn" href="nous-rejoindre.html#demande">Devenir membre</a>
-        <p>Espace adhérent : ouverture prochaine.</p>
       </div>
     </nav>
     <div class="entete-actions">
-      <span class="espace-bientot">Espace adhérent, bientôt</span>
+      <a class="lien-espace" href="/espace/">Espace adhérent</a>
       <a class="btn btn-sm" href="nous-rejoindre.html#demande">Devenir membre</a>
     </div>
     <button class="ouvrir" type="button" data-menu aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
@@ -98,6 +98,7 @@ def pied():
         <h4>Participer</h4>
         <ul>
           <li><a href="nous-rejoindre.html">Adhésion</a></li>
+          <li><a href="/espace/">Espace adhérent</a></li>
           <li><a href="{FORMULAIRE}" target="_blank" rel="noopener">Référencement gratuit</a></li>
           <li><a href="newsletter.html">Newsletter</a></li>
           <li><a href="contact.html">Nous écrire</a></li>
