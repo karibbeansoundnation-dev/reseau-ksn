@@ -56,9 +56,9 @@ if (annuaire) {
   const vide = document.getElementById('f-empty');
   const pager = document.getElementById('pager');
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  // La recherche porte sur le nom, le territoire et le rôle, pas sur les secteurs (ceux-ci ont leur filtre).
+  // La recherche porte sur le nom, le territoire, le rôle et la structure, pas sur les secteurs (ceux-ci ont leur filtre).
   const textes = new Map(cartes.map((c) => [c, norm(
-    ['.membre-nom', '.membre-type', '.membre-role'].map((s) => c.querySelector(s)?.textContent || '').join(' ')
+    ['.membre-nom', '.membre-type', '.membre-role', '.membre-structure'].map((s) => c.querySelector(s)?.textContent || '').join(' ')
   )]));
   let page = 1;
 
