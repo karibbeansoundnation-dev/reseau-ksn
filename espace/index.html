@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<title>Espace Adhérent | KSN Karibbean Sound Nation</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/espace/espace.css?v=4">
+</head>
+<body class="espace">
+
+<header class="entete">
+  <div class="page">
+    <a class="marque" href="/"><img src="/assets/logo-mark-120.png" width="38" height="36" alt=""><b>KSN<small>Espace adhérent</small></b></a>
+    <a class="retour" href="/">Retour au site</a>
+  </div>
+</header>
+
+<main id="app"><noscript><p>L'Espace Adhérent a besoin de JavaScript.</p></noscript></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
+<script type="module">
+  import { SUPABASE_URL, SUPABASE_CLE } from '/espace/config.js';
+  import { demarrer } from '/espace/app.js';
+  const zone = document.getElementById('app');
+  if (window.supabase) demarrer(window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE), zone);
+  else zone.textContent = 'La page n’a pas pu se charger. Vérifiez votre connexion puis rechargez.';
+</script>
+</body>
+</html>
