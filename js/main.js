@@ -1,5 +1,5 @@
 // ============================================================
-// KSN — scripts du site (navigation, formulaires, animations)
+// KSN : scripts du site (menu, annuaire, actualités, formulaires, apparitions)
 // ============================================================
 
 // --- À PERSONNALISER ---------------------------------------
@@ -7,30 +7,31 @@
 const KSN_EMAIL = "contact@reseau-ksn.fr";
 // ------------------------------------------------------------
 
-// Préférence « réduire les animations » (lue une seule fois, en tête de fichier)
+const racine = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Menu mobile : ouvre / ferme, se referme au tap sur un lien, hors du menu ou avec Échap
-const burger = document.querySelector('.burger');
+// Menu plein écran (sous 1100 px) : bouton, tap sur un lien, Échap
+const boutonMenu = document.querySelector("[data-menu]");
 const menu = document.getElementById('menu');
 function setMenu(open) {
-  if (!burger || !menu) return;
-  menu.classList.toggle('open', open);
-  burger.setAttribute('aria-expanded', String(open));
-  document.documentElement.classList.toggle('menu-open', open);   // fige la page derrière le menu plein écran
+  if (!boutonMenu) return;
+  racine.classList.toggle('menu-ouvert', open);
+  boutonMenu.setAttribute('aria-expanded', String(open));
+  boutonMenu.querySelector('span').textContent = open ? 'Fermer' : 'Menu';
 }
-burger?.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+boutonMenu?.addEventListener('click', () => setMenu(!racine.classList.contains('menu-ouvert')));
 menu?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-document.addEventListener('click', (e) => { if (!e.target.closest('header')) setMenu(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-window.addEventListener('pageshow', () => setMenu(false));   // retour arrière : le menu ne doit pas rester ouvert
-window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
-
-// Lien actif
-const page = location.pathname.split('/').pop() || 'index.html';
-document.querySelectorAll('nav a').forEach(a => {
-  if (a.getAttribute('href') === page) a.classList.add('active');
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && racine.classList.contains('menu-ouvert')) { setMenu(false); boutonMenu.focus(); }
 });
+window.addEventListener('pageshow', () => setMenu(false));   // retour arrière : le menu ne doit pas rester ouvert
+window.matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+// En-tête : filet dès que la page défile
+const entete = document.querySelector('.entete');
+const suivre = () => entete?.classList.toggle('fixe', window.scrollY > 16);
+window.addEventListener('scroll', suivre, { passive: true });
+suivre();
 
 // Annuaire (page réseau) : recherche, filtres territoire et secteur, pastilles de territoire, filtres actifs,
 // pages de 12 fiches (8 sur tablette, 5 sur téléphone). Sans JavaScript, toute la liste reste affichée.
@@ -66,7 +67,7 @@ if (annuaire) {
     (!o || c.dataset.origines.split('|').includes(o)) &&
     (!s || c.dataset.secteurs.split('|').includes(s));
 
-  // Rôles longs : 4 lignes puis « Lire la suite » (le bouton n'apparaît que si le texte est vraiment coupé)
+  // Rôles longs : 3 lignes puis « Lire la suite » (le bouton n'apparaît que si le texte est vraiment coupé)
   cartes.forEach((c) => {
     const role = c.querySelector('.membre-role');
     if (!role) return;
@@ -233,17 +234,21 @@ if (annuaire) {
   let attente = 0;
   window.addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(mesurer); });
 
+  // Recherche lancée depuis l'accueil : reseau.html?q=… ou ?territoire=…
+  const demande = new URLSearchParams(location.search);
+  if (demande.get('q')) fSearch.value = demande.get('q');
+  const t = demande.get('territoire');
+  if (t && [...fOrigine.options].some((o) => o.value === t)) fOrigine.value = t;
+
   rendre(false);
 }
 
-// Actualités : filtre par catégorie (puces « Toutes / KSN / Filière / Membres »)
-const chips = document.querySelectorAll('.chip[data-filter]');
-chips.forEach(chip => chip.addEventListener('click', () => {
-  const f = chip.dataset.filter;
-  chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
-  document.querySelectorAll('.news[data-cat]').forEach(card => {
-    card.hidden = f !== 'all' && card.dataset.cat !== f;
-  });
+// Actualités : filtre par catégorie
+const puces = document.querySelectorAll('[data-filter]');
+puces.forEach((puce) => puce.addEventListener('click', () => {
+  const f = puce.dataset.filter;
+  puces.forEach((p) => p.setAttribute('aria-pressed', String(p === puce)));
+  document.querySelectorAll('.news[data-cat]').forEach((n) => { n.hidden = f !== 'all' && n.dataset.cat !== f; });
 }));
 
 // Demande d'adhésion (sans paiement) : envoyée à /api/demande, qui prévient KSN par e-mail
@@ -297,115 +302,20 @@ document.getElementById('form-contact')?.addEventListener('submit', (e) => {
   location.href = `mailto:${KSN_EMAIL}?subject=${encodeURIComponent('Contact KSN : ' + sujet)}&body=${encodeURIComponent(body)}`;
 });
 
-// ============================================================
-// ANIMATIONS
-// ============================================================
-// Reveal au scroll : cartes, titres, blocs — avec décalage en cascade
-function initAnims() {
-  if (reduceMotion) return;
-
-  const targets = document.querySelectorAll(
-    '.card, .seek-item, .stat, .tl-item, .member, .event, section h2, section .eyebrow, .seeking-eyebrow, .ksn-form, .filters'
-  );
-  targets.forEach(el => {
-    if (el.classList.contains('reveal')) return;
-    if (el.closest('[style*="display: none"], [style*="display:none"]')) return;
-    el.classList.add('reveal');
-    // cascade : décalage selon la position dans le parent
-    const siblings = el.parentElement ? [...el.parentElement.children].filter(c => c.classList.contains('reveal')) : [el];
-    const idx = siblings.indexOf(el);
-    el.style.setProperty('--d', `${Math.min(idx, 6) * 0.09}s`);
-  });
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(en => {
-      if (en.isIntersecting) {
-        en.target.classList.add('visible');
-        io.unobserve(en.target);
-        if (en.target.classList.contains('stat') || en.target.classList.contains('build')) countUp(en.target);
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
-}
-
-// Compteurs animés : chiffres clés ("+180", "3", "~8 000", "15") et compteur d'annuaire (page Le réseau)
-function countUp(statEl) {
-  const b = statEl.querySelector('b');
-  if (!b || b.dataset.done) return;
-  b.dataset.done = '1';
-  // « +180 », « 15 », « ~8 000 » : préfixe, nombre (espace des milliers permise), suffixe
-  const m = b.textContent.trim().match(/^(\D*?)([\d\s]+)(\D*)$/);
-  if (!m) return;
-  const prefix = m[1], suffix = m[3];
-  const num = parseInt(m[2].replace(/\D/g, ''), 10);
-  if (isNaN(num)) return;
-  const fmt = (n) => n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, '\u00a0');   // espace insécable des milliers
-  const dur = 1400, t0 = performance.now();
-  const tick = (t) => {
-    const p = Math.min((t - t0) / dur, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-    b.textContent = prefix + fmt(Math.round(num * eased)) + suffix;
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-
-// Marquee : duplique le contenu pour une boucle sans couture
-document.querySelectorAll('.marquee-track').forEach(track => {
-  track.innerHTML += track.innerHTML;
+// Page Partenariats → e-mail pré-rempli à l'équipe KSN (même principe que le contact)
+document.getElementById('form-partenariat')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = (id) => document.getElementById(id).value.trim();
+  const body = `${v('p-message')}\n\n${v('p-nom')}\n${v('p-structure')} (${v('p-type')})\n${v('p-email')}`;
+  location.href = `mailto:${KSN_EMAIL}?subject=${encodeURIComponent('Partenariat KSN : ' + v('p-structure'))}&body=${encodeURIComponent(body)}`;
 });
 
-// Parallaxe légère sur le logo du héro (grands écrans seulement : sur iPhone, rien à faire défiler)
-if (!reduceMotion && window.matchMedia('(min-width: 641px)').matches) {
-  const spiral = document.querySelector('.hero .hero-spiral');
-  if (spiral) {
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      if (y < window.innerHeight) spiral.style.marginTop = `${y * 0.08}px`;
-    }, { passive: true });
-  }
-}
-
-// Cartes à faire glisser (mobile) : pastilles de position, cliquables, recalculées si un filtre masque des cartes
-function refreshSwipe() {
-  document.querySelectorAll('.swipe').forEach((sw) => {
-    let dots = sw.nextElementSibling;
-    if (!dots || !dots.classList.contains('swipe-dots')) {
-      dots = document.createElement('div');
-      dots.className = 'swipe-dots';
-      sw.after(dots);
-      let ticking = false;
-      sw.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => { ticking = false; markSwipe(sw, dots); });
-      }, { passive: true });
-    }
-    const items = [...sw.children].filter((c) => !c.hidden && c.style.display !== 'none');
-    dots.hidden = items.length < 2;
-    dots.replaceChildren(...items.map((it, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-label', `Carte ${i + 1} sur ${items.length}`);
-      b.addEventListener('click', () => it.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' }));
-      return b;
-    }));
-    markSwipe(sw, dots);
+// Apparitions discrètes : seulement ce qui est sous la première vue
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((vues) => vues.forEach((v) => {
+    if (v.isIntersecting) { v.target.classList.add('vu'); io.unobserve(v.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('[data-apparait]').forEach((el) => {
+    if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('attend'); io.observe(el); }
   });
 }
-function markSwipe(sw, dots) {
-  const items = [...sw.children].filter((c) => !c.hidden && c.style.display !== 'none');
-  const left = sw.getBoundingClientRect().left + (parseFloat(getComputedStyle(sw).paddingLeft) || 0);
-  let best = 0, gap = Infinity;
-  items.forEach((it, i) => {
-    const d = Math.abs(it.getBoundingClientRect().left - left);
-    if (d < gap) { gap = d; best = i; }
-  });
-  if (sw.scrollLeft + sw.clientWidth >= sw.scrollWidth - 4) best = items.length - 1;   // en butée à droite : la dernière
-  [...dots.children].forEach((b, i) => b.toggleAttribute('aria-current', i === best));
-}
-refreshSwipe();
-window.addEventListener('resize', refreshSwipe);
-
-initAnims();
