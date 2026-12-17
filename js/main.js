@@ -41,7 +41,7 @@ if (annuaire) {
   const mqMoyen = window.matchMedia('(min-width: 601px)');   // 2 colonnes
   const parPage = () => (mqGrand.matches ? 12 : mqMoyen.matches ? 8 : 5);
   let taille = parPage();
-  const cartes = [...annuaire.querySelectorAll('.membre-card')];
+  let cartes = [...annuaire.querySelectorAll('.membre-card')];
   const fSearch = document.getElementById('f-search');
   const fOrigine = document.getElementById('f-origine');
   const fSecteur = document.getElementById('f-secteur');
@@ -56,10 +56,14 @@ if (annuaire) {
   const vide = document.getElementById('f-empty');
   const pager = document.getElementById('pager');
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  // La recherche porte sur le nom, le territoire et le rôle, pas sur les secteurs (ceux-ci ont leur filtre).
-  const textes = new Map(cartes.map((c) => [c, norm(
-    ['.membre-nom', '.membre-type', '.membre-role'].map((s) => c.querySelector(s)?.textContent || '').join(' ')
-  )]));
+  // La recherche porte sur le nom, le territoire, le rôle et la structure, pas sur les secteurs (ceux-ci ont leur filtre).
+  let textes = new Map();
+  const indexer = () => {
+    textes = new Map(cartes.map((c) => [c, norm(
+      ['.membre-nom', '.membre-type', '.membre-role', '.membre-structure'].map((s) => c.querySelector(s)?.textContent || '').join(' ')
+    )]));
+  };
+  indexer();
   let page = 1;
 
   const correspond = (c, q, o, s) =>
@@ -68,7 +72,7 @@ if (annuaire) {
     (!s || c.dataset.secteurs.split('|').includes(s));
 
   // Rôles longs : 3 lignes puis « Lire la suite » (le bouton n'apparaît que si le texte est vraiment coupé)
-  cartes.forEach((c) => {
+  const preparer = (c) => {
     const role = c.querySelector('.membre-role');
     if (!role) return;
     role.classList.add('is-clamped');
@@ -84,7 +88,8 @@ if (annuaire) {
       b.setAttribute('aria-expanded', String(ouvert));
     });
     role.after(b);
-  });
+  };
+  cartes.forEach(preparer);
   function mesurer() {
     cartes.forEach((c) => {
       if (c.hidden) return;
@@ -241,6 +246,72 @@ if (annuaire) {
   if (t && [...fOrigine.options].some((o) => o.value === t)) fOrigine.value = t;
 
   rendre(false);
+
+  // Liste à jour : lue dans le Google Sheet de l'équipe via /api/annuaire.
+  // Si elle ne répond pas (ou sans JavaScript), la liste écrite dans la page reste affichée.
+  const fabriquer = (f) => {
+    const li = document.createElement('li');
+    li.className = 'membre-card';
+    li.dataset.origines = f.origines.join('|');
+    li.dataset.secteurs = f.secteurs.join('|');
+    const nom = document.createElement('b');
+    nom.className = 'membre-nom';
+    nom.textContent = f.nom;
+    if (f.structure) {
+      const bloc = document.createElement('div');
+      bloc.className = 'membre-id';
+      const st = document.createElement('p');
+      st.className = 'membre-structure';
+      if (f.lien) {
+        const a = document.createElement('a');
+        a.href = f.lien;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = f.structure;
+        st.append(a);
+      } else st.textContent = f.structure;
+      bloc.append(nom, st);
+      li.append(bloc);
+    } else li.append(nom);
+    const corps = document.createElement('div');
+    const role = document.createElement('p');
+    role.className = 'membre-role';
+    role.textContent = f.roles;
+    corps.append(role);
+    if (f.secteursAffiche) {
+      const sect = document.createElement('p');
+      sect.className = 'membre-secteurs';
+      sect.textContent = f.secteursAffiche;
+      corps.append(sect);
+    }
+    const type = document.createElement('span');
+    type.className = 'membre-type';
+    type.textContent = f.territoire;
+    li.append(corps, type);
+    return li;
+  };
+  fetch('/api/annuaire', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.ok || !Array.isArray(d.fiches) || d.fiches.length === 0) return;
+      cartes = d.fiches.map(fabriquer);
+      annuaire.replaceChildren(...cartes);
+      cartes.forEach(preparer);
+      indexer();
+      document.querySelectorAll('[data-nb-fiches]').forEach((el) => { el.textContent = String(cartes.length); });
+      rendre(false);
+    })
+    .catch(() => {});
+}
+
+// Accueil : le nombre de fiches suit le Google Sheet (la valeur écrite dans la page reste en repli)
+if (!annuaire && document.querySelector('[data-nb-fiches]')) {
+  fetch('/api/annuaire', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && d.ok && d.total > 0) document.querySelectorAll('[data-nb-fiches]').forEach((el) => { el.textContent = String(d.total); });
+    })
+    .catch(() => {});
 }
 
 // Actualités : filtre par catégorie

@@ -10,7 +10,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 SITE = 'https://www.reseau-ksn.fr/'
-VERSION = '20261216a'
+VERSION = '20261217b'
 FORMULAIRE = 'https://docs.google.com/forms/d/e/1FAIpQLSeMUiCK9j-1dovOmoLcfOuLYrcoKJemXE-Xy8l3xBTi8yRPUw/viewform'
 
 PAGES = ['index.html', 'ksn.html', 'reseau.html', 'actions.html', 'partenariats.html',

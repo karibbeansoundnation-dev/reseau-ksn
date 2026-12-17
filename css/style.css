@@ -290,6 +290,9 @@ html:not(.js) .ouvrir { display: none; }
 .membre-card { display: grid; gap: 4px var(--e3); padding: 18px 0; border-bottom: 1px solid var(--filet); }
 .membre-nom { font-size: 1.125rem; font-weight: 600; }
 .membre-role { margin: 0; }
+.membre-id { min-width: 0; }
+.membre-structure { margin: 2px 0 0; font-size: .9375rem; font-weight: 600; color: var(--petrole); overflow-wrap: anywhere; }
+.membre-structure a { color: inherit; text-underline-offset: 4px; }
 .membre-secteurs { margin: 4px 0 0; font-size: .844rem; color: var(--gris); }
 .membre-type { font-size: .875rem; font-weight: 600; color: var(--or); }
 .membre-role.is-clamped:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
