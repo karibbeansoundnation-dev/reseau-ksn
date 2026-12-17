@@ -5,7 +5,7 @@ import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.2/
 
 const MIGRATIONS = ['0001_socle', '0002_messagerie', '0003_forum', '0004_compte',
   '0005_listes_et_formules', '0006_annuaire_existant', '0007_gestion',
-  '0008_vie_des_membres'];
+  '0008_vie_des_membres', '0009_invitations'];
 
 const resultats = [];
 let groupe = '';
@@ -273,7 +273,14 @@ async function lancer() {
       'select admin_confirm_proof($1)', [mGratuit], /Réservé/);
     await refuse(`${nom} ne peut pas réunir des fiches`, qui,
       'select admin_merge_profile($1, $2)', [ficheGratuit, aime.fiche], /Réservé/);
+    await refuse(`${nom} ne peut pas envoyer d'invitation à l'espace`, qui,
+      "select admin_invite_member('a@exemple.test', 'Ana')", [], /Réservé|permission denied/);
   }
+  await refuse('l\'équipe ne peut pas inviter une adresse invalide', equipe,
+    "select admin_invite_member('pas-une-adresse', 'Ana')", [], /invalide/);
+  await en(equipe, "select admin_invite_member('  Ana@Exemple.TEST ', ' Ana ')");
+  verifie('une invitation de l\'équipe est écrite au journal (adresse en minuscules)',
+    Number(await admin("select count(*) as n from audit_logs where action = 'invitation_espace' and target_id = 'ana@exemple.test' and details ->> 'prenom' = 'Ana'").then((r) => r.rows[0].n)) === 1);
 
   section('19. Messages entre adhérents et blocage');
   const pv = await valeur(aime.id, "select start_conversation($1, 'collaboration', 'On échange ?')", [carole.fiche]);

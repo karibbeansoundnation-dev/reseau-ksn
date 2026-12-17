@@ -58,6 +58,7 @@ nom définitif de l'offre de lancement, et faut-il revalider un renouvellement (
 | Inscription, connexion, mot de passe | Écrans faits. **E-mails à brancher sur Brevo** |
 | Tableau de bord, ma fiche, mon adhésion, paramètres | Écrans faits |
 | Gestion : valider les demandes et les fiches, adhésions déjà payées | Écran fait, sans e-mail automatique |
+| Gestion : inviter un nouvel adhérent (mail envoyé après paiement HelloAsso validé) | Fait (17 déc. 2026) : migration 0009, `api/invitation.js`, panneau en tête de l'écran Gestion. Exige `BREVO_API_KEY` dans Vercel |
 | Annuaire, messagerie, forum | Écrans faits |
 | Subventions et agenda des échéances, ressources, événements | Écrans faits, **contenus à saisir par l'équipe** |
 | Saisie des contenus par l'équipe | Écran fait |
@@ -120,6 +121,7 @@ Aucun service payant n'a été souscrit.
 - `supabase/migrations/` : la base, à exécuter dans l'ordre. Un fichier déjà exécuté ne se modifie
   plus : toute évolution passe par un nouveau fichier.
 - `espace/` : les écrans. `tests/espace.html` les joue contre une base d'essai (`window.essai()`).
+- Invitation après paiement : dans Gestion, « Inviter un nouvel adhérent » (prénom + adresse e-mail du paiement HelloAsso). La fonction `api/invitation.js` fait vérifier le droit par la base (`admin_invite_member`, équipe adhésions, avec le jeton de l'appelant, sans clé secrète Supabase), l'écrit au journal, puis envoie le mail par Brevo (expéditeur `BREVO_EXPEDITEUR`, sinon contact@reseau-ksn.fr). Le mail renvoie vers `/espace/#/inscription` et demande la même adresse que le paiement.
 - Premier administrateur : `insert into public.admin_roles select id, 'super_admin' from
   auth.users where email = '…';` dans le SQL Editor.
 - `supabase/outils/import_annuaire.py` : reprend les fiches de `reseau.html`. À relancer juste avant

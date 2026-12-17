@@ -94,7 +94,7 @@ export function fauxClient(db) {
       const { rows } = await db.query('select * from auth.users where email = $1', [email]);
       if (!rows.length || motsDePasse.get(email) !== password) return erreur('Invalid login credentials');
       if (!rows[0].email_confirmed_at) return erreur('Email not confirmed');
-      session = { user: { id: rows[0].id, email } };
+      session = { access_token: 'jeton-d-essai-' + rows[0].id, user: { id: rows[0].id, email } };
       prevenir('SIGNED_IN');
       return { data: { session }, error: null };
     },

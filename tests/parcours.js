@@ -10,7 +10,7 @@ const lire = (c) => fetch(c, { cache: 'no-store' }).then((r) => {
 });
 await db.exec(await lire('supabase_stub.sql'));
 for (const m of ['0001_socle', '0002_messagerie', '0003_forum', '0004_compte',
-  '0005_listes_et_formules', '0006_annuaire_existant', '0007_gestion', '0008_vie_des_membres']) {
+  '0005_listes_et_formules', '0006_annuaire_existant', '0007_gestion', '0008_vie_des_membres', '0009_invitations']) {
   await db.exec(await lire(`../supabase/migrations/${m}.sql`));
 }
 const client = fauxClient(db);
@@ -172,6 +172,23 @@ window.essai = async () => {
   await aller('#/gestion', 'Demandes d’adhésion (1)');
   await attendre('Ce nom figure déjà dans l’annuaire');
   note('l’équipe voit la demande et le doublon');
+  await attendre('Inviter un nouvel adhérent');
+  const fetchReel = window.fetch;
+  const envoyes = [];
+  window.fetch = async (url, opt) => {
+    if (String(url) !== '/api/invitation') return fetchReel(url, opt);
+    envoyes.push({ corps: JSON.parse(opt.body), jeton: String(opt.headers.Authorization || '') });
+    return new Response('{"ok":true}', { status: 200 });
+  };
+  remplir('inv-prenom', 'Ana');
+  remplir('inv-email', 'ana@exemple.test');
+  bouton('Envoyer l’invitation').click();
+  await attendre('Invitation envoyée à ana@exemple.test');
+  window.fetch = fetchReel;
+  if (envoyes.length !== 1 || envoyes[0].corps.prenom !== 'Ana' || !/^Bearer .{20,}/.test(envoyes[0].jeton)) {
+    throw new Error(`invitation mal envoyée : ${JSON.stringify(envoyes)}`);
+  }
+  note('l’équipe envoie l’invitation à l’espace (prénom, adresse et jeton transmis)');
   confirmer('Réunir les deux fiches');
   await attendre('Fiches à vérifier (0)');
   confirmer('Valider la demande');
