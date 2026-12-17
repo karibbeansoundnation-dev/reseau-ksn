@@ -14,31 +14,51 @@ const SITE = 'https://www.reseau-ksn.fr';
 
 const echappe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const TITRE = "'Anton','Arial Narrow',Arial,sans-serif";
-const TEXTE = "'DM Sans',Arial,Helvetica,sans-serif";
+// Habillage « refonte 2026 » : fond blanc, filets fins, coins à 4 px, pas d'ombre.
+// Les couleurs sont celles du site (css/style.css). Instrument Sans se charge si le logiciel de messagerie
+// le permet, sinon Arial prend le relais.
+const NUIT = '#0A262C', PETROLE = '#0B5560', OR = '#80601F', OR_CLAIR = '#E3B567', BRUME = '#EFF3F3', GRIS = '#52646A', FILET = '#D5DCDD';
+const POLICE = "'Instrument Sans',Arial,Helvetica,sans-serif";
+
+const majuscule = (s) => s.charAt(0).toLocaleUpperCase('fr') + s.slice(1);
 
 function courriel(prenom, email) {
   const lien = `${SITE}/espace/#/inscription`;
-  const p = (html, bas = 16) => `<p style="margin:0 0 ${bas}px;font-family:${TEXTE};font-size:16px;line-height:1.65;color:#062D32;">${html}</p>`;
-  const contenu = `
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;"><tr><td bgcolor="#F3E3BD" style="background-color:#F3E3BD;border:1px solid #E3B567;border-radius:30px;padding:6px 14px;font-family:${TEXTE};font-size:12px;font-weight:bold;letter-spacing:2px;color:#7A5A24;">ADHÉSION CONFIRMÉE</td></tr></table>
-<h1 style="margin:0 0 22px;font-family:${TITRE};font-size:34px;line-height:1.1;font-weight:normal;text-transform:uppercase;letter-spacing:1px;color:#05434A;">Bienvenue dans KSN, ${echappe(prenom)}.</h1>
+  const p = (html, bas = 16, couleur = NUIT) => `<p style="margin:0 0 ${bas}px;font-family:${POLICE};font-size:16px;line-height:1.6;color:${couleur};">${html}</p>`;
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap">
+<title>Ton adhésion est confirmée</title></head>
+<body style="margin:0;padding:0;background:${BRUME};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Ton paiement est reçu. Il te reste une étape : créer ton compte sur l’espace adhérent.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRUME}" style="width:100%;background-color:${BRUME};"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid ${FILET};border-radius:4px;">
+<tr><td style="padding:22px 32px;border-bottom:1px solid ${FILET};">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="padding-right:12px;"><a href="${SITE}"><img src="${SITE}/assets/logo-mark-120.png" width="38" height="36" alt="" style="display:block;border:0;"></a></td>
+<td valign="middle"><a href="${SITE}" style="text-decoration:none;"><span style="display:block;font-family:${POLICE};font-size:20px;font-weight:700;line-height:1.1;color:${NUIT};">KSN</span><span style="display:block;font-family:${POLICE};font-size:12px;line-height:1.3;color:${GRIS};">Karibbean Sound Nation</span></a></td>
+</tr></table></td></tr>
+<tr><td style="padding:36px 32px 12px;">
+<p style="margin:0 0 14px;font-family:${POLICE};font-size:12px;font-weight:700;letter-spacing:2px;line-height:1.4;text-transform:uppercase;color:${OR};">Adhésion confirmée</p>
+<h1 style="margin:0 0 22px;font-family:${POLICE};font-size:30px;font-weight:700;line-height:1.15;color:${NUIT};">Bienvenue dans KSN, ${echappe(majuscule(prenom))}.</h1>
 ${p('Ton paiement sur HelloAsso est bien reçu et ton adhésion est validée.')}
-${p('Il te reste une seule étape : créer ton compte sur l’espace adhérent. Tu y retrouveras l’annuaire, la messagerie, les ressources et les événements réservés aux membres.', 22)}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;"><tr><td bgcolor="#E3B567" style="background-color:#E3B567;border-radius:40px;"><a href="${lien}" style="display:inline-block;padding:14px 28px;font-family:${TEXTE};font-size:14px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:#062D32;">Créer mon compte</a></td></tr></table>
-${p(`<strong>Utilise la même adresse e-mail que pour ton paiement</strong> (${echappe(email)}). C’est elle qui rattache ton adhésion à ton compte.`)}
-${p('Tu recevras ensuite un mail de confirmation pour valider ton adresse. Pense à regarder tes courriers indésirables s’il tarde.')}
-${p('Un souci ? Réponds simplement à ce mail ou écris à <a href="mailto:contact@reseau-ksn.fr" style="color:#05434A;">contact@reseau-ksn.fr</a>.', 22)}
-${p('À très vite,<br>L’équipe KSN', 0)}`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3EAD6" style="width:100%;background-color:#F3EAD6;"><tr><td align="center" style="padding:24px 10px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-<tr><td bgcolor="#05434A" style="background-color:#05434A;font-size:0;line-height:0;"><a href="${SITE}"><img src="${SITE}/assets/mail-entete.jpg" width="600" alt="Karibbean Sound Nation" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${TITRE};font-size:26px;line-height:1.4;color:#FBF3E3;"></a></td></tr>
-<tr><td bgcolor="#E3B567" height="4" style="background-color:#E3B567;height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>
-<tr><td bgcolor="#FCF8EE" style="background-color:#FCF8EE;padding:34px 28px 32px;">${contenu}</td></tr>
-<tr><td align="center" bgcolor="#05434A" style="background-color:#05434A;padding:26px 20px;">
-<p style="margin:0 0 10px;font-family:${TEXTE};font-size:11px;font-weight:bold;letter-spacing:2px;line-height:2;text-transform:uppercase;color:#E3B567;">Connexion &middot; Transmission &middot; Rayonnement</p>
-<p style="margin:0;font-family:${TEXTE};font-size:14px;line-height:1.6;color:#FBF3E3;"><a href="${SITE}" style="color:#FBF3E3;text-decoration:underline;">www.reseau-ksn.fr</a></p>
-</td></tr></table></td></tr></table>`;
+${p('Il te reste une seule étape : créer ton compte sur l’espace adhérent. Tu y retrouveras l’annuaire, la messagerie, les ressources et les événements réservés aux membres.', 26)}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;"><tr><td bgcolor="${NUIT}" style="background-color:${NUIT};border-radius:4px;"><a href="${lien}" style="display:inline-block;padding:16px 28px;font-family:${POLICE};font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;color:#FFFFFF;">Créer mon compte</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;"><tr><td bgcolor="${BRUME}" style="background-color:${BRUME};border-left:3px solid ${PETROLE};border-radius:4px;padding:16px 18px;">
+<p style="margin:0 0 6px;font-family:${POLICE};font-size:15px;line-height:1.5;color:${NUIT};"><strong>Utilise la même adresse e-mail que pour ton paiement.</strong></p>
+<p style="margin:0;font-family:${POLICE};font-size:15px;line-height:1.5;color:${GRIS};">C’est ${echappe(email)}. Elle rattache ton adhésion à ton compte.</p>
+</td></tr></table>
+${p('Tu recevras ensuite un mail de confirmation pour valider ton adresse. Pense à regarder tes courriers indésirables s’il tarde.', 16, GRIS)}
+${p('Un souci ? Réponds simplement à ce mail ou écris à <a href="mailto:contact@reseau-ksn.fr" style="color:' + PETROLE + ';">contact@reseau-ksn.fr</a>.', 24, GRIS)}
+</td></tr>
+<tr><td style="padding:0 32px 34px;">
+<p style="margin:0;font-family:${POLICE};font-size:16px;line-height:1.6;color:${NUIT};">À très vite,<br><strong>L’équipe KSN</strong></p>
+</td></tr>
+<tr><td bgcolor="${NUIT}" style="background-color:${NUIT};border-radius:0 0 3px 3px;padding:24px 32px;">
+<p style="margin:0 0 8px;font-family:${POLICE};font-size:11px;font-weight:700;letter-spacing:2px;line-height:1.6;text-transform:uppercase;color:${OR_CLAIR};">Connexion &middot; Transmission &middot; Rayonnement</p>
+<p style="margin:0;font-family:${POLICE};font-size:14px;line-height:1.5;color:#FFFFFF;"><a href="${SITE}" style="color:#FFFFFF;text-decoration:underline;">www.reseau-ksn.fr</a></p>
+</td></tr></table>
+</td></tr></table></body></html>`;
 }
 
 module.exports = async (req, res) => {
