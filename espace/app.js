@@ -309,9 +309,33 @@ export function demarrer(client, racine, { retour = `${location.origin}/espace/`
     const faire = (nom, args) => async () => { ok(await client.rpc(nom, args)); afficher(); };
     const publier = (id, status) => async () => { ok(await client.from('profiles').update({ status }).eq('id', id)); afficher(); };
 
+    const inviter = async (f, form) => {
+      const prenom = String(f.get('inv-prenom') || '').trim();
+      const email = String(f.get('inv-email') || '').trim();
+      const { data } = await client.auth.getSession();
+      const r = await fetch('/api/invitation', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
+        body: JSON.stringify({ prenom, email }),
+      }).catch(() => null);
+      if (!r || !r.ok) {
+        throw refus(!r ? 'Pas de connexion au serveur. Réessayez.'
+          : r.status === 403 || r.status === 401 ? 'Réservé à l’équipe adhésions.'
+          : r.status === 400 ? 'Vérifiez le prénom et l’adresse e-mail.'
+          : 'L’envoi a échoué. Réessayez dans un instant.');
+      }
+      form.reset();
+      return `Invitation envoyée à ${email}.`;
+    };
+
     return [
       h('h1', {}, 'Gestion'),
       zone,
+      panneau('Inviter un nouvel adhérent',
+        h('p', { class: 'aide' }, 'Une fois le paiement vérifié sur HelloAsso, envoyez à la personne le mail qui l’invite à créer son compte. Utilisez l’adresse e-mail du paiement : c’est elle qui rattache l’adhésion au compte.'),
+        formulaire('Envoyer l’invitation', inviter,
+          champ('inv-prenom', 'Prénom', { required: true, autocomplete: 'off' }),
+          champ('inv-email', 'Adresse e-mail du paiement HelloAsso', { type: 'email', required: true, autocomplete: 'off' }))),
       panneau(`Demandes d’adhésion (${file.adhesions.length})`,
         h('p', { class: 'aide' }, 'Valider n’envoie pas encore d’e-mail : prévenez la personne, ou ajoutez-la à la liste Brevo « Adhérents validés ».'),
         file.adhesions.map((a) => h('div', { class: 'dossier' },
